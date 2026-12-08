@@ -1,0 +1,54 @@
+[
+{
+    "model": "catalog.product",
+    "pk": 11,
+    "fields": {
+        "name": "Продукт 1",
+        "description": "Описание продукта 1",
+        "image": "",
+        "category": 7,
+        "price": "100.50",
+        "created_at": "2026-12-08T15:03:10.882Z",
+        "updated_at": "2026-12-08T15:03:10.882Z"
+    }
+},
+{
+    "model": "catalog.product",
+    "pk": 12,
+    "fields": {
+        "name": "Продукт 2",
+        "description": "Описание продукта 2",
+        "image": "",
+        "category": 7,
+        "price": "250.99",
+        "created_at": "2026-12-08T15:03:10.883Z",
+        "updated_at": "2026-12-08T15:03:10.887Z"
+    }
+},
+{
+    "model": "catalog.product",
+    "pk": 13,
+    "fields": {
+        "name": "Продукт 3",
+        "description": "Описание продукта 3",
+        "image": "",
+        "category": 8,
+        "price": "300.00",
+        "created_at": "2026-12-08T15:03:10.883Z",
+        "updated_at": "2026-12-08T15:03:10.883Z"
+    }
+},
+{
+    "model": "catalog.product",
+    "pk": 14,
+    "fields": {
+        "name": "Продукт 4",
+        "description": "Описание продукта 4",
+        "image": "",
+        "category": 8,
+        "price": "400.75",
+        "created_at": "2026-12-08T15:03:10.884Z",
+        "updated_at": "2026-12-08T15:03:10.884Z"
+    }
+}
+]
