@@ -1,11 +1,16 @@
 # Django-проект
 
-Учебный проект интернет-магазина на Django. Домашняя работа 22.
+Учебный проект интернет-магазина на Django. Домашняя работа 23.
 
 ## Запуск
 
+1. Создайте базу PostgreSQL.
+2. Скопируйте `.env.example` в `.env` и укажите данные подключения.
+3. Установите зависимости, примените миграции и запустите сервер:
+
 ```bash
 poetry install
+poetry run python manage.py migrate
 poetry run python manage.py runserver
 ```
 
@@ -14,12 +19,22 @@ poetry run python manage.py runserver
 ## Страницы
 
 - `/` — главная;
-- `/contacts/` — контакты.
+- `/contacts/` — контакты;
+- `/admin/` — административная панель.
+
+## Команды
+
+```bash
+poetry run python manage.py createsuperuser
+poetry run python manage.py shell -i ipython
+poetry run python manage.py load_catalog
+```
+
+`load_catalog` загружает тестовые категории и продукты из фикстур.
 
 ## Структура
 
 - `config/` — настройки и корневые URL;
-- `catalog/` — приложение с контроллерами, маршрутами и шаблонами;
-- `static/` — Bootstrap.
-
-База данных в этой работе не используется.
+- `catalog/` — модели, админка, шаблоны, фикстуры и команда;
+- `static/` — Bootstrap;
+- `screenshots/` — скриншоты работы в shell.
