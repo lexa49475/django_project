@@ -7,3 +7,5 @@ __pycache__/
 *.sqlite*
 staticfiles/
 .DS_Store
+.env
+media/
