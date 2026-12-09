@@ -1,0 +1,25 @@
+<aside class="sidebar">
+    <header class="sidebar-header">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">B</span>
+            <span>Меню</span>
+        </a>
+    </header>
+
+    <nav class="sidebar-nav">
+        <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'home' %}"><span class="nav-icon">⌂</span>Главная</a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'contacts' %}active{% endif %}" href="{% url 'contacts' %}"><span class="nav-icon">@</span>Контакты</a>
+    </nav>
+
+    <footer class="sidebar-footer">
+        <div class="dropdown">
+            <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Пользователь
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="#">Профиль</a></li>
+                <li><a class="dropdown-item" href="#">Выход</a></li>
+            </ul>
+        </div>
+    </footer>
+</aside>
