@@ -7,7 +7,7 @@
     </header>
 
     <nav class="sidebar-nav">
-        <a class="nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'home' %}"><span class="nav-icon">⌂</span>Главная</a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'home' or 'product' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'home' %}"><span class="nav-icon">⌂</span>Главная</a>
         <a class="nav-link {% if 'blog' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'blog_list' %}"><span class="nav-icon">✎</span>Блог</a>
         <a class="nav-link {% if request.resolver_match.url_name == 'contacts' %}active{% endif %}" href="{% url 'contacts' %}"><span class="nav-icon">@</span>Контакты</a>
     </nav>
