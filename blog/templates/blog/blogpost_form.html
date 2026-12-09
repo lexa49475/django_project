@@ -1,0 +1,18 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}
+    {% if object %}Редактировать статью{% else %}Новая статья{% endif %}
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title text-start mb-4">
+    {% if object %}Редактировать статью{% else %}Новая статья{% endif %}
+</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-secondary" href="{% url 'blog_list' %}">Отмена</a>
+</form>
+{% endblock %}
