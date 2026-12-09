@@ -2,6 +2,18 @@ from django import forms
 
 from .models import Product
 
+FORBIDDEN_WORDS = (
+    'казино',
+    'криптовалюта',
+    'крипта',
+    'биржа',
+    'дешево',
+    'бесплатно',
+    'обман',
+    'полиция',
+    'радар',
+)
+
 
 class ProductForm(forms.ModelForm):
     class Meta:
@@ -31,3 +43,18 @@ class ProductForm(forms.ModelForm):
             'placeholder': 'Введите цену',
             'step': '0.01',
         })
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        for field_name in ('name', 'description'):
+            value = (cleaned_data.get(field_name) or '').lower()
+
+            for word in FORBIDDEN_WORDS:
+                if word in value:
+                    self.add_error(
+                        field_name,
+                        f'Слово «{word}» запрещено использовать.',
+                    )
+
+        return cleaned_data
