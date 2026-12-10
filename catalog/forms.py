@@ -19,7 +19,14 @@ FORBIDDEN_WORDS = (
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['name', 'description', 'image', 'category', 'price']
+        fields = [
+            'name',
+            'description',
+            'image',
+            'category',
+            'price',
+            'is_published',
+        ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -43,6 +50,9 @@ class ProductForm(forms.ModelForm):
             'class': 'form-control',
             'placeholder': 'Введите цену',
             'step': '0.01',
+        })
+        self.fields['is_published'].widget.attrs.update({
+            'class': 'form-check-input',
         })
 
     def clean_price(self):
