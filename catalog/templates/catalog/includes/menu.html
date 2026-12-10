@@ -13,14 +13,15 @@
     </nav>
 
     <footer class="sidebar-footer">
-        <div class="dropdown">
-            <button class="btn btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Пользователь
-            </button>
-            <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#">Профиль</a></li>
-                <li><a class="dropdown-item" href="#">Выход</a></li>
-            </ul>
-        </div>
+        {% if user.is_authenticated %}
+            <div class="text-white small text-truncate mb-2">{{ user.email }}</div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-light w-100" type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a class="btn btn-sm btn-primary w-100 mb-2" href="{% url 'login' %}">Войти</a>
+            <a class="btn btn-sm btn-outline-light w-100" href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
     </footer>
 </aside>
