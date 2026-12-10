@@ -1,4 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -19,6 +20,11 @@ class HomeView(ListView):
     context_object_name = 'products'
 
     def get_queryset(self):
+        if self.request.user.is_authenticated:
+            return Product.objects.filter(
+                Q(is_published=True) | Q(owner=self.request.user)
+            )
+
         return Product.objects.filter(is_published=True)
 
 
