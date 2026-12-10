@@ -18,6 +18,9 @@ class HomeView(ListView):
     template_name = 'catalog/home.html'
     context_object_name = 'products'
 
+    def get_queryset(self):
+        return Product.objects.filter(is_published=True)
+
 
 class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
@@ -49,6 +52,11 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             product.owner == self.request.user
             or self.request.user.has_perm('catalog.delete_product')
         )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
     def form_valid(self, form):
         was_published = form.initial.get('is_published', False)
