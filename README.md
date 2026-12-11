@@ -1,17 +1,28 @@
 # Django-проект
 
-Учебный проект интернет-магазина на Django. Домашняя работа 28.
+Учебный проект интернет-магазина на Django. Домашняя работа 29.
 
 ## Запуск
 
 1. Создайте базу PostgreSQL.
-2. Скопируйте `.env.example` в `.env` и укажите данные подключения и `SECRET_KEY`.
-3. Установите зависимости, примените миграции, загрузите группу модераторов и запустите сервер:
+2. Скопируйте `.env.example` в `.env` и укажите данные подключения, `SECRET_KEY` и `REDIS_URL`.
+3. Установите зависимости, примените миграции и загрузите группу модераторов:
 
 ```bash
 poetry install
 poetry run python manage.py migrate
 poetry run python manage.py loaddata moderator_group.json
+```
+
+4. Запустите Redis в отдельном терминале:
+
+```bash
+redis-server
+```
+
+5. Запустите Django:
+
+```bash
 poetry run python manage.py runserver
 ```
 
@@ -27,6 +38,7 @@ poetry run python manage.py runserver
 - `/products/<pk>/` — подробная информация о товаре;
 - `/products/<pk>/edit/` — редактирование товара;
 - `/products/<pk>/delete/` — удаление товара;
+- `/categories/<pk>/` — продукты категории;
 - `/blogs/` — блог;
 - `/blogs/<pk>/` — статья блога;
 - `/blogs/create/` — добавление статьи;
@@ -65,6 +77,32 @@ catalog.delete_product
 
 Пользователя добавляют в группу через админку: **Users → нужный пользователь → Groups**.
 
+## Кеширование
+
+Для кеша используется Redis. Адрес задаётся в `.env`:
+
+```env
+REDIS_URL=redis://127.0.0.1:6379/1
+```
+
+Кешируются:
+
+- детальная страница продукта — на 15 минут;
+- список продуктов категории — на 15 минут, ключ `category_{id}`.
+
+Кеш детальной страницы учитывает cookie пользователя, чтобы один пользователь не получал кнопки и данные другого.
+
+При создании, редактировании и удалении продукта кеш его категории сбрасывается.
+
+Проверить ключи в Redis:
+
+```bash
+redis-cli -n 1 keys '*category_*'
+redis-cli -n 1 ttl ':1:category_7'
+```
+
+`7` — пример id категории. Django добавляет к ключу служебный префикс `:1:`.
+
 ## Почта
 
 Для локальной проверки в `.env` можно оставить console-backend — письмо выведется в терминал.
@@ -87,6 +125,9 @@ DEFAULT_FROM_EMAIL=your_email@yandex.ru
 ## Команды
 
 ```bash
+redis-server
+redis-cli ping
+redis-cli -n 1 keys '*'
 poetry run python manage.py createsuperuser
 poetry run python manage.py shell -i ipython
 poetry run python manage.py load_catalog
@@ -99,6 +140,6 @@ poetry run python manage.py loaddata moderator_group.json
 
 - `config/` — настройки и корневые URL;
 - `users/` — кастомная модель пользователя и авторизация;
-- `catalog/` — модели, права, формы, админка, шаблоны, фикстуры и команда;
+- `catalog/` — модели, права, формы, сервисы, кеширование, админка, шаблоны, фикстуры и команда;
 - `blog/` — блог с CRUD-операциями;
 - `static/` — Bootstrap и изображения.
