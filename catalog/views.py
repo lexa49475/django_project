@@ -15,7 +15,7 @@ from django.views.generic import (
 
 from .forms import ProductForm
 from .models import Category, Product
-from .services import get_products_by_category
+from .services import clear_category_cache, get_products_by_category
 
 
 class HomeView(ListView):
@@ -59,7 +59,9 @@ class ProductCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.owner = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        clear_category_cache(form.instance.category_id)
+        return response
 
 
 class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
@@ -77,11 +79,13 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         )
 
     def get_form_kwargs(self):
+        self.old_category_id = self.object.category_id
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
         return kwargs
 
     def form_valid(self, form):
+        old_category_id = self.old_category_id
         was_published = form.initial.get('is_published', False)
         will_be_published = form.cleaned_data.get('is_published', False)
 
@@ -96,7 +100,10 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             )
             return self.form_invalid(form)
 
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        clear_category_cache(old_category_id)
+        clear_category_cache(form.instance.category_id)
+        return response
 
 
 class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -111,6 +118,12 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
             product.owner == self.request.user
             or self.request.user.has_perm('catalog.delete_product')
         )
+
+    def form_valid(self, form):
+        category_id = self.object.category_id
+        response = super().form_valid(form)
+        clear_category_cache(category_id)
+        return response
 
 
 class ContactsView(TemplateView):

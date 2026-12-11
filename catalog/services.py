@@ -20,3 +20,7 @@ def get_products_by_category(category_id):
         cache.set(cache_key, products, CACHE_TTL)
 
     return products
+
+
+def clear_category_cache(category_id):
+    cache.delete(f'category_{category_id}')
