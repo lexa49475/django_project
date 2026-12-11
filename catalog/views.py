@@ -1,4 +1,5 @@
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -18,6 +19,14 @@ class HomeView(ListView):
     template_name = 'catalog/home.html'
     context_object_name = 'products'
 
+    def get_queryset(self):
+        if self.request.user.is_authenticated:
+            return Product.objects.filter(
+                Q(is_published=True) | Q(owner=self.request.user)
+            )
+
+        return Product.objects.filter(is_published=True)
+
 
 class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
@@ -31,18 +40,60 @@ class ProductCreateView(LoginRequiredMixin, CreateView):
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('home')
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
-class ProductUpdateView(LoginRequiredMixin, UpdateView):
+
+class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('home')
+    raise_exception = True
+
+    def test_func(self):
+        product = self.get_object()
+        return (
+            product.owner == self.request.user
+            or self.request.user.has_perm('catalog.delete_product')
+        )
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        was_published = form.initial.get('is_published', False)
+        will_be_published = form.cleaned_data.get('is_published', False)
+
+        if (
+            was_published
+            and not will_be_published
+            and not self.request.user.has_perm('catalog.can_unpublish_product')
+        ):
+            form.add_error(
+                'is_published',
+                'У вас нет прав снимать продукт с публикации.',
+            )
+            return self.form_invalid(form)
+
+        return super().form_valid(form)
 
 
-class ProductDeleteView(LoginRequiredMixin, DeleteView):
+class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Product
     template_name = 'catalog/product_confirm_delete.html'
     success_url = reverse_lazy('home')
+    raise_exception = True
+
+    def test_func(self):
+        product = self.get_object()
+        return (
+            product.owner == self.request.user
+            or self.request.user.has_perm('catalog.delete_product')
+        )
 
 
 class ContactsView(TemplateView):

@@ -7,7 +7,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv()
 
-SECRET_KEY = 'django-insecure-8d3!h)foke5ajnfo!2d&1hqtvwe%twokdlu9%^_-lcg)que&ja'
+SECRET_KEY = os.getenv('SECRET_KEY')
 
 DEBUG = True
 

@@ -19,9 +19,16 @@ FORBIDDEN_WORDS = (
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['name', 'description', 'image', 'category', 'price']
+        fields = [
+            'name',
+            'description',
+            'image',
+            'category',
+            'price',
+            'is_published',
+        ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.fields['name'].widget.attrs.update({
@@ -44,6 +51,17 @@ class ProductForm(forms.ModelForm):
             'placeholder': 'Введите цену',
             'step': '0.01',
         })
+        self.fields['is_published'].widget.attrs.update({
+            'class': 'form-check-input',
+        })
+
+        if (
+            user
+            and self.instance.pk
+            and self.instance.is_published
+            and not user.has_perm('catalog.can_unpublish_product')
+        ):
+            self.fields['is_published'].disabled = True
 
     def clean_price(self):
         price = self.cleaned_data.get('price')

@@ -24,6 +24,9 @@
 
                 <div class="card-header">{{ product.name }}</div>
                 <div class="card-body d-flex flex-column">
+                    {% if not product.is_published %}
+                        <p><span class="badge bg-secondary">Не опубликован</span></p>
+                    {% endif %}
                     <p class="product-price mb-3">{{ product.price }} ₽</p>
                     <p class="text-muted mb-4">{{ product.description|truncatechars:100 }}</p>
                     <a class="btn btn-outline-primary mt-auto" href="{% url 'product_detail' product.pk %}">Подробнее</a>

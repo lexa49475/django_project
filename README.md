@@ -1,16 +1,17 @@
 # Django-проект
 
-Учебный проект интернет-магазина на Django. Домашняя работа 27.
+Учебный проект интернет-магазина на Django. Домашняя работа 28.
 
 ## Запуск
 
 1. Создайте базу PostgreSQL.
-2. Скопируйте `.env.example` в `.env` и укажите данные подключения.
-3. Установите зависимости, примените миграции и запустите сервер:
+2. Скопируйте `.env.example` в `.env` и укажите данные подключения и `SECRET_KEY`.
+3. Установите зависимости, примените миграции, загрузите группу модераторов и запустите сервер:
 
 ```bash
 poetry install
 poetry run python manage.py migrate
+poetry run python manage.py loaddata moderator_group.json
 poetry run python manage.py runserver
 ```
 
@@ -32,7 +33,37 @@ poetry run python manage.py runserver
 - `/contacts/` — контакты;
 - `/admin/` — административная панель.
 
-Главная страница с товарами доступна всем. Просмотр товара, создание, редактирование и удаление требуют входа.
+Главная страница доступна всем. Гость видит только опубликованные товары. Владелец дополнительно видит свои неопубликованные товары с пометкой «Не опубликован».
+
+Просмотр товара, создание, редактирование и удаление требуют входа.
+
+## Публикация и права
+
+У продукта есть поля:
+
+- `owner` — владелец, заполняется автоматически при создании;
+- `is_published` — статус публикации, по умолчанию `False`.
+
+Правила:
+
+- владелец может редактировать и удалять свой продукт;
+- модератор может редактировать и удалять любой продукт;
+- снимать продукт с публикации может только пользователь с правом `catalog.can_unpublish_product`.
+
+Для модераторов используется группа **«Модератор продуктов»**. Она загружается фикстурой:
+
+```bash
+poetry run python manage.py loaddata moderator_group.json
+```
+
+В группу входят права:
+
+```text
+catalog.can_unpublish_product
+catalog.delete_product
+```
+
+Пользователя добавляют в группу через админку: **Users → нужный пользователь → Groups**.
 
 ## Почта
 
@@ -59,6 +90,7 @@ DEFAULT_FROM_EMAIL=your_email@yandex.ru
 poetry run python manage.py createsuperuser
 poetry run python manage.py shell -i ipython
 poetry run python manage.py load_catalog
+poetry run python manage.py loaddata moderator_group.json
 ```
 
 `load_catalog` загружает тестовые категории и продукты из фикстур.
@@ -67,6 +99,6 @@ poetry run python manage.py load_catalog
 
 - `config/` — настройки и корневые URL;
 - `users/` — кастомная модель пользователя и авторизация;
-- `catalog/` — модели, формы, админка, шаблоны, фикстуры и команда;
+- `catalog/` — модели, права, формы, админка, шаблоны, фикстуры и команда;
 - `blog/` — блог с CRUD-операциями;
 - `static/` — Bootstrap и изображения.
