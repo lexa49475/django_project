@@ -22,7 +22,7 @@
             <p><span class="badge bg-secondary">Не опубликован</span></p>
         {% endif %}
         <p>{{ product.description }}</p>
-        <p class="text-muted mb-1">Категория: {{ product.category.name }}</p>
+        <p class="text-muted mb-1">Категория: <a href="{% url 'category_products' product.category.pk %}">{{ product.category.name }}</a></p>
         <p class="text-muted mb-1">Добавлен: {{ product.created_at|date:"d.m.Y H:i" }}</p>
         <p class="text-muted">Обновлён: {{ product.updated_at|date:"d.m.Y H:i" }}</p>
 

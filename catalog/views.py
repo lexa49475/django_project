@@ -14,7 +14,8 @@ from django.views.generic import (
 )
 
 from .forms import ProductForm
-from .models import Product
+from .models import Category, Product
+from .services import get_products_by_category
 
 
 class HomeView(ListView):
@@ -37,6 +38,17 @@ class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
     template_name = 'catalog/product_detail.html'
     context_object_name = 'product'
+
+
+class CategoryProductsView(DetailView):
+    model = Category
+    template_name = 'catalog/category_products.html'
+    context_object_name = 'category'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['products'] = get_products_by_category(self.object.pk)
+        return context
 
 
 class ProductCreateView(LoginRequiredMixin, CreateView):
