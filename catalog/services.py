@@ -1,3 +1,5 @@
+"""Сервисный слой для работы с кешем каталога."""
+
 from django.core.cache import cache
 
 from .models import Product
@@ -31,5 +33,6 @@ def clear_category_cache(category_id):
 
 
 def clear_detail_cache():
+    """Сбрасывает кеш детальных страниц после изменения товара."""
     # Ключи cache_page зависят от cookie, поэтому проще очистить весь кеш.
     cache.clear()

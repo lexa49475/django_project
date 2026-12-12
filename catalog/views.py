@@ -1,3 +1,5 @@
+"""Представления каталога: главная, продукты, категории и контакты."""
+
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
@@ -23,11 +25,14 @@ from .services import (
 
 
 class HomeView(ListView):
+    """Главная страница со списком доступных продуктов."""
+
     model = Product
     template_name = 'catalog/home.html'
     context_object_name = 'products'
 
     def get_queryset(self):
+        # Владелец видит свои черновики, остальные — только опубликованное.
         if self.request.user.is_authenticated:
             return Product.objects.filter(
                 Q(is_published=True) | Q(owner=self.request.user)
@@ -40,29 +45,37 @@ class HomeView(ListView):
 # Vary по cookie не даёт показывать чужие кнопки и данные владельца.
 @method_decorator(vary_on_cookie, name='dispatch')
 class ProductDetailView(LoginRequiredMixin, DetailView):
+    """Детальная страница продукта, кешируется отдельно для каждого пользователя."""
+
     model = Product
     template_name = 'catalog/product_detail.html'
     context_object_name = 'product'
 
 
 class CategoryProductsView(DetailView):
+    """Список опубликованных продуктов выбранной категории."""
+
     model = Category
     template_name = 'catalog/category_products.html'
     context_object_name = 'category'
 
     def get_context_data(self, **kwargs):
+        # Список берём через сервис, чтобы работал низкоуровневый кеш.
         context = super().get_context_data(**kwargs)
         context['products'] = get_products_by_category(self.object.pk)
         return context
 
 
 class ProductCreateView(LoginRequiredMixin, CreateView):
+    """Создание продукта от имени текущего пользователя."""
+
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
     success_url = reverse_lazy('home')
 
     def form_valid(self, form):
+        # Владельца не показываем в форме, а назначаем на сервере.
         form.instance.owner = self.request.user
         response = super().form_valid(form)
         # После изменения продукта сбрасываем связанные кеши.
@@ -72,6 +85,8 @@ class ProductCreateView(LoginRequiredMixin, CreateView):
 
 
 class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Редактирование продукта владельцем или модератором."""
+
     model = Product
     form_class = ProductForm
     template_name = 'catalog/product_form.html'
@@ -79,6 +94,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     raise_exception = True
 
     def test_func(self):
+        # Редактировать может владелец или пользователь с правом модератора.
         product = self.get_object()
         return (
             product.owner == self.request.user
@@ -93,6 +109,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form):
+        """Сохраняет изменения и не даёт снимать товар с публикации без права."""
         old_category_id = self.old_category_id
         was_published = form.initial.get('is_published', False)
         will_be_published = form.cleaned_data.get('is_published', False)
@@ -117,12 +134,15 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
 
 class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    """Удаление продукта владельцем или модератором."""
+
     model = Product
     template_name = 'catalog/product_confirm_delete.html'
     success_url = reverse_lazy('home')
     raise_exception = True
 
     def test_func(self):
+        # Удалять может владелец или пользователь с правом модератора.
         product = self.get_object()
         return (
             product.owner == self.request.user
@@ -130,6 +150,7 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         )
 
     def form_valid(self, form):
+        """Запоминает категорию и очищает связанные кеши после удаления."""
         category_id = self.object.category_id
         response = super().form_valid(form)
         # Удалённый продукт больше не должен оставаться в кеше.
@@ -139,7 +160,10 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
 
 
 class ContactsView(TemplateView):
+    """Страница контактов с формой обратной связи."""
+
     template_name = 'catalog/contacts.html'
 
     def post(self, request, *args, **kwargs):
+        # Форма пока не сохраняет данные: после POST просто показываем страницу.
         return self.get(request, *args, **kwargs)

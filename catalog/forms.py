@@ -1,8 +1,11 @@
+"""Формы каталога и проверка данных продукта."""
+
 from django import forms
 from django.core.exceptions import ValidationError
 
 from .models import Product
 
+# Слова, которые нельзя использовать в названии и описании.
 FORBIDDEN_WORDS = (
     'казино',
     'криптовалюта',
@@ -17,6 +20,8 @@ FORBIDDEN_WORDS = (
 
 
 class ProductForm(forms.ModelForm):
+    """Форма создания и редактирования продукта."""
+
     class Meta:
         model = Product
         fields = [
@@ -29,6 +34,7 @@ class ProductForm(forms.ModelForm):
         ]
 
     def __init__(self, *args, user=None, **kwargs):
+        """Настраивает виджеты и ограничивает снятие с публикации."""
         super().__init__(*args, **kwargs)
 
         self.fields['name'].widget.attrs.update({
@@ -64,6 +70,7 @@ class ProductForm(forms.ModelForm):
             self.fields['is_published'].disabled = True
 
     def clean_price(self):
+        """Не разрешает отрицательную цену."""
         price = self.cleaned_data.get('price')
 
         if price is not None and price < 0:
@@ -72,6 +79,7 @@ class ProductForm(forms.ModelForm):
         return price
 
     def clean(self):
+        """Проверяет название и описание на запрещённые слова."""
         cleaned_data = super().clean()
 
         for field_name in ('name', 'description'):

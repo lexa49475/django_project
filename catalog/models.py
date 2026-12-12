@@ -1,8 +1,12 @@
+"""Модели каталога: категории и продукты."""
+
 from django.conf import settings
 from django.db import models
 
 
 class Category(models.Model):
+    """Категория, к которой относится продукт."""
+
     name = models.CharField(max_length=150, verbose_name='Наименование')
     description = models.TextField(verbose_name='Описание')
 
@@ -16,6 +20,8 @@ class Category(models.Model):
 
 
 class Product(models.Model):
+    """Товар каталога с ценой, изображением и владельцем."""
+
     name = models.CharField(max_length=150, verbose_name='Наименование')
     description = models.TextField(verbose_name='Описание')
     image = models.ImageField(
@@ -63,6 +69,7 @@ class Product(models.Model):
         verbose_name = 'продукт'
         verbose_name_plural = 'продукты'
         ordering = ['name']
+        # Дополнительное право для модератора: снимать товар с публикации.
         permissions = [
             ('can_unpublish_product', 'Может отменять публикацию продукта'),
         ]

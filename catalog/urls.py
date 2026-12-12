@@ -1,3 +1,5 @@
+"""Маршруты каталога."""
+
 from django.urls import path
 
 from . import views

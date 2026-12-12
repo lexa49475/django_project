@@ -1,3 +1,5 @@
+"""Маршруты регистрации, входа и выхода."""
+
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
