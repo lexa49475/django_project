@@ -22,6 +22,8 @@ LOCMEM_CACHE = {
 
 @override_settings(CACHES=LOCMEM_CACHE)
 class ProductServiceTests(TestCase):
+    """Тесты сервиса кеширования продуктов."""
+
     def setUp(self):
         cache.clear()
         self.user = get_user_model().objects.create_user(
@@ -114,6 +116,8 @@ class ProductServiceTests(TestCase):
 
 @override_settings(CACHES=LOCMEM_CACHE)
 class ProductCacheInvalidationTests(TestCase):
+    """Тесты сброса кеша при изменении продуктов."""
+
     def setUp(self):
         cache.clear()
         self.user = get_user_model().objects.create_user(

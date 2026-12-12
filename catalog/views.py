@@ -37,6 +37,7 @@ class HomeView(ListView):
 
 
 @method_decorator(cache_page(60 * 15), name='dispatch')
+# Vary по cookie не даёт показывать чужие кнопки и данные владельца.
 @method_decorator(vary_on_cookie, name='dispatch')
 class ProductDetailView(LoginRequiredMixin, DetailView):
     model = Product
@@ -64,6 +65,7 @@ class ProductCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         form.instance.owner = self.request.user
         response = super().form_valid(form)
+        # После изменения продукта сбрасываем связанные кеши.
         clear_category_cache(form.instance.category_id)
         clear_detail_cache()
         return response
@@ -84,6 +86,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         )
 
     def get_form_kwargs(self):
+        # Запоминаем старую категорию до валидации формы.
         self.old_category_id = self.object.category_id
         kwargs = super().get_form_kwargs()
         kwargs['user'] = self.request.user
@@ -106,6 +109,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             return self.form_invalid(form)
 
         response = super().form_valid(form)
+        # Товар мог перейти в другую категорию — чистим обе.
         clear_category_cache(old_category_id)
         clear_category_cache(form.instance.category_id)
         clear_detail_cache()
@@ -128,6 +132,7 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     def form_valid(self, form):
         category_id = self.object.category_id
         response = super().form_valid(form)
+        # Удалённый продукт больше не должен оставаться в кеше.
         clear_category_cache(category_id)
         clear_detail_cache()
         return response
