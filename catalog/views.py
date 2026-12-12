@@ -15,7 +15,11 @@ from django.views.generic import (
 
 from .forms import ProductForm
 from .models import Category, Product
-from .services import clear_category_cache, get_products_by_category
+from .services import (
+    clear_category_cache,
+    clear_detail_cache,
+    get_products_by_category,
+)
 
 
 class HomeView(ListView):
@@ -61,6 +65,7 @@ class ProductCreateView(LoginRequiredMixin, CreateView):
         form.instance.owner = self.request.user
         response = super().form_valid(form)
         clear_category_cache(form.instance.category_id)
+        clear_detail_cache()
         return response
 
 
@@ -103,6 +108,7 @@ class ProductUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         response = super().form_valid(form)
         clear_category_cache(old_category_id)
         clear_category_cache(form.instance.category_id)
+        clear_detail_cache()
         return response
 
 
@@ -123,6 +129,7 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         category_id = self.object.category_id
         response = super().form_valid(form)
         clear_category_cache(category_id)
+        clear_detail_cache()
         return response
 
 

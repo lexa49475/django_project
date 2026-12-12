@@ -24,3 +24,8 @@ def get_products_by_category(category_id):
 
 def clear_category_cache(category_id):
     cache.delete(f'category_{category_id}')
+
+
+def clear_detail_cache():
+    # Ключи cache_page зависят от cookie, поэтому проще очистить весь кеш.
+    cache.clear()
