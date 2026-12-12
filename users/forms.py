@@ -1,3 +1,5 @@
+"""Формы регистрации и входа пользователя."""
+
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 
@@ -5,6 +7,8 @@ from .models import CustomUser
 
 
 class CustomUserCreationForm(UserCreationForm):
+    """Регистрация с email и дополнительными полями профиля."""
+
     error_messages = {
         'password_mismatch': 'Пароли не совпадают.',
     }
@@ -36,6 +40,8 @@ class CustomUserCreationForm(UserCreationForm):
 
 
 class EmailAuthenticationForm(AuthenticationForm):
+    """Форма входа, где вместо username используется email."""
+
     username = forms.EmailField(
         label='Email',
         widget=forms.EmailInput(attrs={'class': 'form-control', 'autocomplete': 'email'}),
